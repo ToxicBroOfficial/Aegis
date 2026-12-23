@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Aegis tweak catalog",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "tweaks"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "tweaks": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/tweak" }
+    }
+  },
+  "$defs": {
+    "tweak": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "category",
+        "description",
+        "risk",
+        "requiresAdministrator",
+        "profiles",
+        "registryBackupKeys",
+        "applyCommands",
+        "revertCommands"
+      ],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+        "name": { "type": "string", "minLength": 1 },
+        "category": { "enum": ["Privacy", "Performance", "Services", "AppX", "Windows"] },
+        "description": { "type": "string", "minLength": 1 },
+        "risk": { "enum": ["Low", "Moderate", "High"] },
+        "requiresAdministrator": { "type": "boolean" },
+        "profiles": { "type": "array", "items": { "type": "string" } },
+        "registryBackupKeys": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^HKCU\\\\[A-Za-z0-9._\\\\ -]+$"
+          }
+        },
+        "applyCommands": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^Set-ItemProperty -Path 'HKCU:\\\\[A-Za-z0-9._\\\\ -]+' -Name '[A-Za-z0-9_]+' -Value [01]$"
+          }
+        },
+        "revertCommands": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^Set-ItemProperty -Path 'HKCU:\\\\[A-Za-z0-9._\\\\ -]+' -Name '[A-Za-z0-9_]+' -Value [01]$"
+          }
+        }
+      }
+    }
+  }
+}

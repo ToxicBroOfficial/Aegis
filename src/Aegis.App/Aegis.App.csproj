@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Aegis.Core\Aegis.Core.csproj" />
+    <Content Include="..\Aegis.Core\Data\tweaks.json" Link="Data\tweaks.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\Aegis.Core\Data\apps.json" Link="Data\apps.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\Aegis.Core\Data\features.json" Link="Data\features.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

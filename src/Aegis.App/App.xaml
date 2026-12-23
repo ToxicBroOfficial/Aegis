@@ -1,0 +1,24 @@
+<Application x:Class="Aegis.App.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             StartupUri="MainWindow.xaml">
+    <Application.Resources>
+        <Color x:Key="SurfaceColor">#FF111827</Color>
+        <Color x:Key="PanelColor">#FF1F2937</Color>
+        <Color x:Key="AccentColor">#FF38BDF8</Color>
+        <SolidColorBrush x:Key="SurfaceBrush" Color="{StaticResource SurfaceColor}" />
+        <SolidColorBrush x:Key="PanelBrush" Color="{StaticResource PanelColor}" />
+        <SolidColorBrush x:Key="AccentBrush" Color="{StaticResource AccentColor}" />
+        <Style TargetType="Button">
+            <Setter Property="Foreground" Value="#FFF9FAFB" />
+            <Setter Property="Background" Value="#FF374151" />
+            <Setter Property="BorderBrush" Value="#FF4B5563" />
+            <Setter Property="Padding" Value="14,8" />
+            <Setter Property="Margin" Value="0,0,8,0" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        <Style TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#FFE5E7EB" />
+        </Style>
+    </Application.Resources>
+</Application>

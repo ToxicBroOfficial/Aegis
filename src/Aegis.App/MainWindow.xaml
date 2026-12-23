@@ -1,0 +1,72 @@
+<Window x:Class="Aegis.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Aegis" Height="760" Width="1120" MinHeight="620" MinWidth="900"
+        Background="{StaticResource SurfaceBrush}" Foreground="#FFF9FAFB"
+        WindowStartupLocation="CenterScreen">
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="220" />
+        </Grid.RowDefinitions>
+
+        <DockPanel Grid.Row="0" Margin="0,0,0,20">
+            <StackPanel>
+                <TextBlock Text="Aegis" FontSize="30" FontWeight="SemiBold" />
+                <TextBlock Text="Windows optimization with safety and reversibility"
+                           Foreground="#FF9CA3AF" Margin="0,4,0,0" />
+            </StackPanel>
+            <TextBlock x:Name="StatusText" DockPanel.Dock="Right"
+                       Text="Ready" VerticalAlignment="Center"
+                       Foreground="{StaticResource AccentBrush}" />
+        </DockPanel>
+
+        <Border Grid.Row="1" Background="{StaticResource PanelBrush}"
+                CornerRadius="8" Padding="16" Margin="0,0,0,16">
+            <DockPanel LastChildFill="True">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal"
+                            VerticalAlignment="Center">
+                    <CheckBox x:Name="DryRunToggle" Content="Dry Run / Preview"
+                              IsChecked="True" Foreground="#FFE5E7EB"
+                              VerticalAlignment="Center" Margin="0,0,16,0" />
+                    <Button x:Name="PreviewButton" Content="Preview"
+                            Click="Preview_Click" />
+                    <Button x:Name="ApplyButton" Content="Apply"
+                            Background="#FF0369A1" Click="Apply_Click" />
+                    <Button x:Name="RevertButton" Content="Revert to Windows Default"
+                            Click="Revert_Click" />
+                </StackPanel>
+                <ComboBox x:Name="TweakPicker" Height="36" MinWidth="260"
+                          VerticalContentAlignment="Center"
+                          DisplayMemberPath="Name" />
+            </DockPanel>
+        </Border>
+
+        <Border Grid.Row="2" Background="{StaticResource PanelBrush}"
+                CornerRadius="8" Padding="18" Margin="0,0,0,16">
+            <StackPanel>
+                <TextBlock Text="Safety workflow" FontSize="18" FontWeight="SemiBold" />
+                <TextBlock Text="Each change is validated against the built-in registry allow-list. A Windows restore point and timestamped .reg export are required before any tweak or revert is executed. If either backup step fails, the change is stopped."
+                           TextWrapping="Wrap" Foreground="#FF9CA3AF" Margin="0,10,0,0" />
+                <TextBlock Text="Xbox Game Bar, Microsoft Store, Windows Update, and Defender are outside the engine's registry allow-list. Game DVR capture can be disabled without disabling Xbox Game Bar or gaming services."
+                           TextWrapping="Wrap" Foreground="#FF9CA3AF" Margin="0,10,0,0" />
+            </StackPanel>
+        </Border>
+
+        <Border Grid.Row="3" Background="#FF030712" CornerRadius="8"
+                Padding="14">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Text="Execution log"
+                           FontSize="14" FontWeight="SemiBold" Margin="0,0,0,8" />
+                <TextBox x:Name="LogText" Background="Transparent"
+                         Foreground="#FFD1D5DB" BorderThickness="0"
+                         FontFamily="Consolas" FontSize="12"
+                         IsReadOnly="True" AcceptsReturn="True"
+                         TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
+                         HorizontalScrollBarVisibility="Auto" />
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>
