@@ -1,4 +1,20 @@
 {
   "schemaVersion": 1,
-  "apps": []
+  "apps": [
+    { "id": "7zip", "name": "7-Zip", "category": "Utilities", "description": "Open-source file archiver.", "wingetId": "7zip.7zip" },
+    { "id": "firefox", "name": "Mozilla Firefox", "category": "Browsers", "description": "Open-source web browser.", "wingetId": "Mozilla.Firefox" },
+    { "id": "vlc", "name": "VLC media player", "category": "Media", "description": "Free and open-source media player.", "wingetId": "VideoLAN.VLC" },
+    { "id": "powertoys", "name": "Microsoft PowerToys", "category": "Utilities", "description": "Windows productivity utilities from Microsoft.", "wingetId": "Microsoft.PowerToys" },
+    { "id": "vscode", "name": "Visual Studio Code", "category": "Development", "description": "Code editor with extensions and integrated tools.", "wingetId": "Microsoft.VisualStudioCode" },
+    { "id": "git", "name": "Git", "category": "Development", "description": "Distributed version control system.", "wingetId": "Git.Git" },
+    { "id": "notepadplusplus", "name": "Notepad++", "category": "Development", "description": "Open-source text and source-code editor.", "wingetId": "Notepad++.Notepad++" },
+    { "id": "paintdotnet", "name": "Paint.NET", "category": "Graphics", "description": "Image and photo editing application.", "wingetId": "dotPDN.PaintDotNet" },
+    { "id": "sharex", "name": "ShareX", "category": "Utilities", "description": "Open-source screen capture and sharing tool.", "wingetId": "ShareX.ShareX" },
+    { "id": "obs", "name": "OBS Studio", "category": "Media", "description": "Open-source video recording and live streaming.", "wingetId": "OBSProject.OBSStudio" },
+    { "id": "steam", "name": "Steam", "category": "Gaming", "description": "PC game storefront and launcher.", "wingetId": "Valve.Steam" },
+    { "id": "discord", "name": "Discord", "category": "Communication", "description": "Voice, video, and text communication.", "wingetId": "Discord.Discord" },
+    { "id": "blender", "name": "Blender", "category": "Graphics", "description": "Open-source 3D creation suite.", "wingetId": "BlenderFoundation.Blender" },
+    { "id": "libreoffice", "name": "LibreOffice", "category": "Office", "description": "Open-source office productivity suite.", "wingetId": "TheDocumentFoundation.LibreOffice" },
+    { "id": "bitwarden", "name": "Bitwarden", "category": "Security", "description": "Open-source password manager.", "wingetId": "Bitwarden.Bitwarden" }
+  ]
 }

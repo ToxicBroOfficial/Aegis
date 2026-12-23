@@ -21,6 +21,14 @@ public sealed class RegistryCommandPolicy
 
     public void Validate(TweakDefinition tweak)
     {
+        if (tweak.ApplyCommands is null ||
+            tweak.RevertCommands is null ||
+            tweak.RegistryBackupKeys is null)
+        {
+            throw new InvalidOperationException(
+                "The tweak is missing required command or backup lists.");
+        }
+
         if (string.IsNullOrWhiteSpace(tweak.Id) ||
             !Regex.IsMatch(tweak.Id, @"^[a-z0-9-]+$", RegexOptions.CultureInvariant))
         {
@@ -52,11 +60,50 @@ public sealed class RegistryCommandPolicy
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
         var suppliedBackupKeys = tweak.RegistryBackupKeys
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
-        if (!requiredBackupKeys.SetEquals(suppliedBackupKeys))
+        if (tweak.RegistryBackupKeys.Count != suppliedBackupKeys.Count ||
+            !requiredBackupKeys.SetEquals(suppliedBackupKeys))
         {
             throw new InvalidOperationException(
                 $"Tweak '{tweak.Id}' must back up every registry key it changes, and no unrelated keys.");
         }
+    }
+
+    public void ValidateBatch(IReadOnlyList<TweakDefinition> tweaks)
+    {
+        if (tweaks.Count == 0)
+        {
+            throw new InvalidOperationException("Select at least one tweak.");
+        }
+
+        var ids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var values = new HashSet<(string Path, string Name)>();
+        foreach (var tweak in tweaks)
+        {
+            Validate(tweak);
+            if (!ids.Add(tweak.Id))
+            {
+                throw new InvalidOperationException(
+                    $"Tweak '{tweak.Id}' appears more than once in the operation.");
+            }
+
+            foreach (var key in ParseCommands(tweak.ApplyCommands, "apply").Keys)
+            {
+                if (!values.Add(key))
+                {
+                    throw new InvalidOperationException(
+                        $"Multiple selected tweaks change '{key.Path}' value '{key.Name}'.");
+                }
+            }
+        }
+    }
+
+    public IReadOnlyList<(string Path, string Name)> GetRegistryValueTargets(
+        TweakDefinition tweak)
+    {
+        Validate(tweak);
+        return ParseCommands(tweak.ApplyCommands, "apply")
+            .Keys
+            .ToArray();
     }
 
     private static Dictionary<(string Path, string Name), int> ParseCommands(

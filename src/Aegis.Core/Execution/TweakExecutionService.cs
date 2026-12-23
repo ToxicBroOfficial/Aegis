@@ -25,7 +25,8 @@ public sealed class TweakExecutionService(
         {
             PropertyNameCaseInsensitive = true,
             ReadCommentHandling = JsonCommentHandling.Disallow,
-            AllowTrailingCommas = false
+            AllowTrailingCommas = false,
+            UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow
         };
         options.Converters.Add(new JsonStringEnumConverter());
 
@@ -38,9 +39,28 @@ public sealed class TweakExecutionService(
                 $"Unsupported tweak catalog schema version: {catalog.SchemaVersion}.");
         }
 
+        if (catalog.Tweaks is null)
+        {
+            throw new InvalidDataException("The tweak catalog has no tweaks array.");
+        }
+
         var policy = new RegistryCommandPolicy();
+        var ids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var tweak in catalog.Tweaks)
         {
+            if (tweak is null ||
+                string.IsNullOrWhiteSpace(tweak.Name) ||
+                tweak.Category is not ("Privacy" or "Performance" or "Services" or "AppX" or "Windows") ||
+                string.IsNullOrWhiteSpace(tweak.Description) ||
+                tweak.Risk is not ("Low" or "Moderate" or "High") ||
+                !ids.Add(tweak.Id) ||
+                tweak.Profiles is null ||
+                tweak.RegistryBackupKeys is null)
+            {
+                throw new InvalidDataException(
+                    $"The tweak catalog contains invalid or duplicate entry '{tweak?.Id ?? "(null)"}'.");
+            }
+
             policy.Validate(tweak);
         }
 
@@ -51,8 +71,15 @@ public sealed class TweakExecutionService(
         TweakDefinition tweak,
         TweakOperation operation)
     {
-        _commandPolicy.Validate(tweak);
-        return BuildScript(tweak, operation, DateTimeOffset.UtcNow);
+        return PreviewBatchCommands([tweak], operation);
+    }
+
+    public IReadOnlyList<string> PreviewBatchCommands(
+        IReadOnlyList<TweakDefinition> tweaks,
+        TweakOperation operation)
+    {
+        _commandPolicy.ValidateBatch(tweaks);
+        return BuildScript(tweaks, operation, DateTimeOffset.UtcNow);
     }
 
     public async Task ExecuteAsync(
@@ -61,14 +88,23 @@ public sealed class TweakExecutionService(
         IProgress<ExecutionLogEntry>? progress = null,
         CancellationToken cancellationToken = default)
     {
-        _commandPolicy.Validate(tweak);
+        await ExecuteBatchAsync([tweak], operation, progress, cancellationToken);
+    }
+
+    public async Task ExecuteBatchAsync(
+        IReadOnlyList<TweakDefinition> tweaks,
+        TweakOperation operation,
+        IProgress<ExecutionLogEntry>? progress = null,
+        CancellationToken cancellationToken = default)
+    {
+        _commandPolicy.ValidateBatch(tweaks);
         EnsureAdministrator();
-        var script = BuildScript(tweak, operation, DateTimeOffset.UtcNow);
+        var script = BuildScript(tweaks, operation, DateTimeOffset.UtcNow);
         await _runner.ExecuteAsync(script, progress, cancellationToken);
     }
 
-    private static IReadOnlyList<string> BuildScript(
-        TweakDefinition tweak,
+    private IReadOnlyList<string> BuildScript(
+        IReadOnlyList<TweakDefinition> tweaks,
         TweakOperation operation,
         DateTimeOffset timestamp)
     {
@@ -77,29 +113,97 @@ public sealed class TweakExecutionService(
             throw new ArgumentOutOfRangeException(nameof(operation));
         }
 
-        var commands = operation == TweakOperation.Apply
-            ? tweak.ApplyCommands
-            : tweak.RevertCommands;
-        var safeId = tweak.Id;
+        var commands = tweaks
+            .Select(tweak => operation == TweakOperation.Apply
+                ? tweak.ApplyCommands
+                : tweak.RevertCommands)
+            .ToArray();
+        var valueTargets = tweaks
+            .Select(_commandPolicy.GetRegistryValueTargets)
+            .ToArray();
+        var safeId = tweaks[0].Id;
         var stamp = $"{timestamp:yyyyMMdd_HHmmss_fff}_{Guid.NewGuid():N}";
         var script = new List<string>
         {
             "$ErrorActionPreference = 'Stop'",
-            $"Checkpoint-Computer -Description 'Aegis {safeId} {operation}' -RestorePointType 'MODIFY_SETTINGS'",
-            "New-Item -ItemType Directory -Path \"$env:ProgramData\\Aegis\\Backups\" -Force | Out-Null"
+            $"Checkpoint-Computer -Description 'Aegis {safeId} batch {operation}' -RestorePointType 'MODIFY_SETTINGS'",
+            "New-Item -ItemType Directory -Path \"$env:ProgramData\\Aegis\\Backups\" -Force | Out-Null",
+            "$registryBackupStates = [System.Collections.Generic.List[object]]::new()"
         };
 
-        for (var index = 0; index < tweak.RegistryBackupKeys.Count; index++)
+        var registryKeys = tweaks
+            .SelectMany(tweak => tweak.RegistryBackupKeys)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+        for (var index = 0; index < registryKeys.Length; index++)
         {
-            var registryKey = tweak.RegistryBackupKeys[index];
-            var backupName = $"Aegis_{safeId}_{stamp}_{index + 1:D2}.reg";
+            var registryKey = registryKeys[index];
+            var providerPath = "HKCU:\\" + registryKey[@"HKCU\".Length..];
+            var backupName = $"Aegis_{safeId}_batch{tweaks.Count}_{stamp}_{index + 1:D2}.reg";
+            var backupPath = $"$env:ProgramData\\Aegis\\Backups\\{backupName}";
+            script.Add($"if (Test-Path -LiteralPath '{providerPath}') {{");
+            script.Add($"  reg.exe export '{registryKey}' \"{backupPath}\" /y");
             script.Add(
-                $"reg.exe export '{registryKey}' \"$env:ProgramData\\Aegis\\Backups\\{backupName}\" /y");
+                $"  if ($LASTEXITCODE -ne 0) {{ throw 'Registry backup failed for {registryKey}.' }}");
             script.Add(
-                $"if ($LASTEXITCODE -ne 0) {{ throw 'Registry backup failed for {registryKey}.' }}");
+                $"  $registryBackupStates.Add([pscustomobject]@{{ RegistryPath = '{providerPath}'; BackupPath = \"{backupPath}\"; Existed = $true }}) | Out-Null");
+            script.Add("} else {");
+            script.Add(
+                $"  @('Windows Registry Editor Version 5.00', '') | Set-Content -LiteralPath \"{backupPath}\" -Encoding Unicode");
+            script.Add($"  Write-Output 'Registry key {registryKey} was absent; absence recorded in {backupName}.'");
+            script.Add(
+                $"  $registryBackupStates.Add([pscustomobject]@{{ RegistryPath = '{providerPath}'; BackupPath = \"{backupPath}\"; Existed = $false }}) | Out-Null");
+            script.Add("}");
         }
 
-        script.AddRange(commands);
+        script.Add("$modifiedRegistryPaths = [System.Collections.Generic.List[string]]::new()");
+        script.Add("$modifiedRegistryValues = [System.Collections.Generic.List[object]]::new()");
+        script.Add("$rollbackErrors = [System.Collections.Generic.List[string]]::new()");
+        script.Add("try {");
+        for (var index = 0; index < tweaks.Count; index++)
+        {
+            foreach (var registryKey in tweaks[index].RegistryBackupKeys)
+            {
+                var providerPath = "HKCU:\\" + registryKey[@"HKCU\".Length..];
+                script.Add(
+                    $"  if (-not $modifiedRegistryPaths.Contains('{providerPath}')) {{ $modifiedRegistryPaths.Add('{providerPath}') | Out-Null }}");
+                script.Add(
+                    $"  if (-not (Test-Path -LiteralPath '{providerPath}')) {{ New-Item -Path '{providerPath}' -Force | Out-Null }}");
+            }
+
+            foreach (var valueTarget in valueTargets[index])
+            {
+                var providerPath = "HKCU:\\" + valueTarget.Path[@"HKCU:\".Length..];
+                script.Add(
+                    $"  $modifiedRegistryValues.Add([pscustomobject]@{{ RegistryPath = '{providerPath}'; Name = '{valueTarget.Name}' }}) | Out-Null");
+            }
+
+            script.AddRange(commands[index]);
+        }
+
+        script.Add("} catch {");
+        script.Add("  $operationError = $_");
+        script.Add("  for ($i = $modifiedRegistryPaths.Count - 1; $i -ge 0; $i--) {");
+        script.Add("    $registryPath = $modifiedRegistryPaths[$i]");
+        script.Add("    $backupState = $registryBackupStates | Where-Object { $_.RegistryPath -eq $registryPath } | Select-Object -First 1");
+        script.Add("    try {");
+        script.Add("      if ($backupState.Existed) {");
+        script.Add("        $registryValueNames = $modifiedRegistryValues | Where-Object { $_.RegistryPath -eq $registryPath } | Select-Object -ExpandProperty Name -Unique");
+        script.Add("        foreach ($valueName in $registryValueNames) {");
+        script.Add("          $registryKey = Get-Item -LiteralPath $registryPath -ErrorAction Stop");
+        script.Add("          if ($registryKey.GetValueNames() -contains $valueName) { Remove-ItemProperty -LiteralPath $registryPath -Name $valueName -ErrorAction Stop }");
+        script.Add("        }");
+        script.Add("        reg.exe import \"$($backupState.BackupPath)\"");
+        script.Add("        if ($LASTEXITCODE -ne 0) { throw \"Registry rollback failed for $registryPath.\" }");
+        script.Add("      } else {");
+        script.Add("        if (Test-Path -LiteralPath $registryPath) { Remove-Item -LiteralPath $registryPath -Recurse -Force -ErrorAction Stop }");
+        script.Add("      }");
+        script.Add("    } catch { $rollbackErrors.Add($_.Exception.Message) | Out-Null }");
+        script.Add("  }");
+        script.Add("  }");
+        script.Add("  if ($rollbackErrors.Count -gt 0) { throw \"Operation failed: $($operationError.Exception.Message); rollback incomplete: $($rollbackErrors -join '; ')\" }");
+        script.Add("  throw $operationError");
+        script.Add("}");
         return script;
     }
 

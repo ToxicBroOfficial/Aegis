@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "profiles": [
+    {
+      "id": "safe-minimal",
+      "name": "Safe Minimal",
+      "description": "A small set of reversible privacy and usability changes.",
+      "warnOnBattery": false,
+      "tweakIds": ["disable-advertising-id", "disable-start-tracking"]
+    },
+    {
+      "id": "competitive-gaming",
+      "name": "Competitive Gaming (Low Latency)",
+      "description": "Disables background capture and transparency effects; leaves Xbox Game Bar and gaming services enabled.",
+      "warnOnBattery": true,
+      "tweakIds": ["disable-transparency", "disable-game-dvr-capture"]
+    },
+    {
+      "id": "maximum-privacy",
+      "name": "Maximum Privacy",
+      "description": "Applies the catalog's reversible current-user privacy settings.",
+      "warnOnBattery": false,
+      "tweakIds": ["disable-advertising-id", "disable-tailored-experiences", "disable-start-tracking"]
+    },
+    {
+      "id": "laptop-battery-saver",
+      "name": "Laptop Battery Saver",
+      "description": "Uses a user-level visual effect setting only; does not change power plans or disable system services.",
+      "warnOnBattery": false,
+      "tweakIds": ["disable-transparency"]
+    }
+  ]
+}

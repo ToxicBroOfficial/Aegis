@@ -1,4 +1,9 @@
 {
   "schemaVersion": 1,
-  "features": []
+  "features": [
+    { "id": "system-repair", "name": "System Repair", "description": "Run DISM, SFC, DNS flush, Windows Update cache recovery, and driver export." },
+    { "id": "app-install", "name": "App Manager", "description": "Install allow-listed Winget packages in a bounded parallel queue." },
+    { "id": "hardware-detection", "name": "Hardware Detection", "description": "Read-only OS, memory, battery, GPU, and storage inventory." },
+    { "id": "configuration", "name": "Configuration Import/Export", "description": "Share validated Aegis profile, tweak, and app selections as JSON." }
+  ]
 }

@@ -12,5 +12,6 @@
     <Content Include="..\Aegis.Core\Data\tweaks.json" Link="Data\tweaks.json" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\Aegis.Core\Data\apps.json" Link="Data\apps.json" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\Aegis.Core\Data\features.json" Link="Data\features.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\Aegis.Core\Data\profiles.json" Link="Data\profiles.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
