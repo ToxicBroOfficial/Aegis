@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "tweaks": [
+    {
+      "id": "disable-advertising-id",
+      "name": "Disable Advertising ID",
+      "category": "Privacy",
+      "description": "Stops apps from using the current user's advertising ID.",
+      "risk": "Low",
+      "requiresAdministrator": true,
+      "profiles": ["Safe Minimal", "Maximum Privacy"],
+      "registryBackupKeys": ["HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo"],
+      "applyCommands": [
+        "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo' -Name 'Enabled' -Value 0"
+      ],
+      "revertCommands": [
+        "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo' -Name 'Enabled' -Value 1"
+      ]
+    },
+    {
+      "id": "disable-tailored-experiences",
+      "name": "Disable Tailored Experiences",
+      "category": "Privacy",
+      "description": "Disables personalized experiences based on diagnostic data for the current user.",
+      "risk": "Low",
+      "requiresAdministrator": true,
+      "profiles": ["Safe Minimal", "Maximum Privacy"],
+      "registryBackupKeys": ["HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Privacy"],
+      "applyCommands": [
+        "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Privacy' -Name 'TailoredExperiencesWithDiagnosticDataEnabled' -Value 0"
+      ],
+      "revertCommands": [
+        "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Privacy' -Name 'TailoredExperiencesWithDiagnosticDataEnabled' -Value 1"
+      ]
+    },
+    {
+      "id": "disable-start-tracking",
+      "name": "Disable Start App Tracking",
+      "category": "Privacy",
+      "description": "Stops Windows from tracking app launches for Start menu personalization.",
+      "risk": "Low",
+      "requiresAdministrator": true,
+      "profiles": ["Safe Minimal", "Maximum Privacy"],
+      "registryBackupKeys": ["HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced"],
+      "applyCommands": [
+        "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'Start_TrackProgs' -Value 0"
+      ],
+      "revertCommands": [
+        "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced' -Name 'Start_TrackProgs' -Value 1"
+      ]
+    },
+    {
+      "id": "disable-transparency",
+      "name": "Disable Transparency Effects",
+      "category": "Performance",
+      "description": "Disables Windows transparency effects for the current user.",
+      "risk": "Low",
+      "requiresAdministrator": true,
+      "profiles": ["Competitive Gaming (Low Latency)", "Laptop Battery Saver"],
+      "registryBackupKeys": ["HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize"],
+      "applyCommands": [
+        "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize' -Name 'EnableTransparency' -Value 0"
+      ],
+      "revertCommands": [
+        "Set-ItemProperty -Path 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize' -Name 'EnableTransparency' -Value 1"
+      ]
+    },
+    {
+      "id": "disable-game-dvr-capture",
+      "name": "Disable Background Game Capture",
+      "category": "Performance",
+      "description": "Disables background Game DVR capture only; it does not disable Xbox Game Bar or gaming services.",
+      "risk": "Low",
+      "requiresAdministrator": true,
+      "profiles": ["Competitive Gaming (Low Latency)"],
+      "registryBackupKeys": ["HKCU\\System\\GameConfigStore"],
+      "applyCommands": [
+        "Set-ItemProperty -Path 'HKCU:\\System\\GameConfigStore' -Name 'GameDVR_Enabled' -Value 0"
+      ],
+      "revertCommands": [
+        "Set-ItemProperty -Path 'HKCU:\\System\\GameConfigStore' -Name 'GameDVR_Enabled' -Value 1"
+      ]
+    }
+  ]
+}
